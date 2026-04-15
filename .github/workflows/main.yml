@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write   # necessary for release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release
+        run: cargo build --release
+
+      - name: Create or update release + upload asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release
+          name: release
+          body: Release mdbook-sidenote
+          files: ./target/release/mdbook-sidenote
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
